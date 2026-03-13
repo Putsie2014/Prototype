@@ -1,147 +1,142 @@
 import streamlit as st
 import random
+import time
 
-st.set_page_config(page_title="Putsie Pet Lab 🧪", layout="centered")
+st.set_page_config(page_title="Mijn Vriend Putsie 🐾", layout="centered")
 
-# --- CSS VOOR DE 3D KUBUS & ANIMATIES ---
+# --- CSS VOOR SCHATTIGE LOOK & ANIMATIES ---
 st.markdown("""
 <style>
-    /* De achtergrond van het lab */
-    .stApp {
-        background: radial-gradient(circle, #2c3e50, #000000);
+    .stApp { background: linear-gradient(180deg, #FFDEE9 0%, #B5FFFC 100%); }
+
+    /* De Putsie Pet */
+    .pet-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 50px;
     }
 
-    /* De Putsie Container */
-    .pet-stage {
-        height: 300px;
+    .putsie-body {
+        width: 120px;
+        height: 120px;
+        background: #00d2ff;
+        border: 5px solid white;
+        border-radius: 30px; /* Rondere hoeken voor schattigheid */
         display: flex;
         justify-content: center;
         align-items: center;
-        perspective: 800px;
+        font-size: 50px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        animation: bounce 2s ease-in-out infinite;
+        cursor: pointer;
+        transition: 0.3s;
     }
 
-    /* De Kubus (Putsie) */
-    .cube {
-        width: 100px;
-        height: 100px;
-        position: relative;
-        transform-style: preserve-3d;
-        animation: float 3s ease-in-out infinite;
-        transition: transform 0.5s;
+    .putsie-body:hover {
+        transform: scale(1.1);
+        background: #00e5ff;
     }
 
-    .cube:hover {
-        transform: scale(1.2) rotateY(20deg);
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-25px); }
     }
 
-    /* De kanten van de kubus */
-    .face {
-        position: absolute;
-        width: 100px;
-        height: 100px;
-        background: rgba(0, 210, 255, 0.8);
-        border: 2px solid white;
-        box-shadow: inset 0 0 20px rgba(255,255,255,0.5);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 40px;
-    }
-
-    .front  { transform: translateZ(50px); }
-    .back   { transform: rotateY(180deg) translateZ(50px); }
-    .top    { transform: rotateX(90deg) translateZ(50px); }
-    .bottom { transform: rotateX(-90deg) translateZ(50px); }
-    .left   { transform: rotateY(-90deg) translateZ(50px); }
-    .right  { transform: rotateY(90deg) translateZ(50px); }
-
-    /* De Schaduw op de grond */
     .shadow {
-        width: 80px;
-        height: 20px;
-        background: rgba(0,0,0,0.5);
+        width: 100px;
+        height: 15px;
+        background: rgba(0,0,0,0.1);
         border-radius: 50%;
-        filter: blur(5px);
-        margin: 0 auto;
-        animation: shadow-size 3s ease-in-out infinite;
+        margin-top: 10px;
     }
 
-    @keyframes float {
-        0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
-        50% { transform: translateY(-20px) rotateX(10deg) rotateY(10deg); }
-    }
-
-    @keyframes shadow-size {
-        0%, 100% { transform: scale(1); opacity: 0.5; }
-        50% { transform: scale(1.2); opacity: 0.2; }
-    }
-
-    /* Dialoog Bubbel */
-    .bubble {
+    /* Dialoogwolkje */
+    .chat-bubble {
         background: white;
-        border-radius: 20px;
-        padding: 15px;
-        color: black;
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 20px;
-        position: relative;
+        padding: 15px 25px;
+        border-radius: 30px;
         border: 3px solid #00d2ff;
+        margin-bottom: 20px;
+        font-weight: bold;
+        color: #333;
+        position: relative;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
     }
 </style>
 """, unsafe_allow_html=True)
 
-# --- LOGICA VOOR DE PET ---
-if 'pet_energy' not in st.session_state:
-    st.session_state.pet_energy = 50
-    st.session_state.pet_mood = "Blij"
+# --- STATUS BEHEREN ---
+if 'vriendschap' not in st.session_state:
+    st.session_state.vriendschap = 0
+    st.session_state.energie = 100
+    st.session_state.mood = "😊"
+    st.session_state.tekst = "Hoi Elliot! Ben je daar weer? Ik heb je gemist!"
 
-# Dialoogjes
-quotes = [
-    "Hoi Elliot! Gaan we vandaag programmeren?",
-    "Ik heb honger... Heb je een koekje?",
-    "Wist je dat Llama 3.1 mijn neefje is?",
-    "Zullen we de lockdown weer aanzetten? Just for fun?",
-    "Ik voel me 3D vandaag!",
-    "Geef me 1.000.000 munten en ik word je beste vriend!"
-]
+# --- FUNCTIES VOOR INTERACTIE ---
+def praten(type):
+    blij_tekst = ["Je bent mijn beste vriend!", "Zullen we samen iets leuks doen?", "Ik vind je echt aardig!", "Knuffel?"]
+    eten_tekst = ["Nom nom! Dat smaakt heerlijk!", "Dankjewel voor het lekkers!", "Ik zat net te denken aan eten!"]
+    spel_tekst = ["Wiiiieeee! Nog een keer!", "Ik ben de beste in spelletjes!", "Dit is super leuk!"]
+    
+    if type == "blij": st.session_state.tekst = random.choice(blij_tekst)
+    if type == "eten": st.session_state.tekst = random.choice(eten_tekst)
+    if type == "spel": st.session_state.tekst = random.choice(spel_tekst)
 
-# --- DISPLAY ---
-st.title("🤖 Putsie Pet Lab")
-st.write("Test hier je nieuwe AI vriend.")
+# --- HET SCHERM ---
+st.title("🐾 Putsie: Jouw AI Vriend")
 
-# De dialoog van de kubus
-if st.button("Klik op Putsie om te praten"):
-    st.session_state.current_quote = random.choice(quotes)
+# De dialoog van Putsie
+st.markdown(f"<center><div class='chat-bubble'>{st.session_state.tekst}</div></center>", unsafe_allow_html=True)
 
-if 'current_quote' in st.session_state:
-    st.markdown(f"<div class='bubble'>{st.session_state.current_quote}</div>", unsafe_allow_html=True)
-
-# De Kubus Visual
-st.markdown("""
-<div class="pet-stage">
-    <div class="cube">
-        <div class="face front">👁️</div>
-        <div class="face back">💎</div>
-        <div class="face right">✨</div>
-        <div class="face left">✨</div>
-        <div class="face top">🎩</div>
-        <div class="face bottom">⚙️</div>
-    </div>
+# Putsie zelf
+st.markdown(f"""
+<div class='pet-container'>
+    <div class='putsie-body'>{st.session_state.mood}</div>
+    <div class='shadow'></div>
 </div>
-<div class="shadow"></div>
 """, unsafe_allow_html=True)
+
+# Stats
+col1, col2 = st.columns(2)
+col1.metric("💕 Vriendschap Level", st.session_state.vriendschap)
+col2.metric("⚡ Energie", f"{st.session_state.energie}%")
 
 st.divider()
 
-# Interactie Menu
-col1, col2 = st.columns(2)
-with col1:
-    if st.button("🍎 Geef Eten"):
-        st.session_state.pet_energy += 10
-        st.success("Nom nom nom! Energie +10")
+# Knoppen om te spelen
+c1, c2, c3 = st.columns(3)
 
-with col2:
+with c1:
+    if st.button("🍎 Eten Geven"):
+        st.session_state.energie = min(100, st.session_state.energie + 20)
+        st.session_state.mood = "😋"
+        praten("eten")
+        st.rerun()
+
+with c2:
+    if st.button("🎾 Spelen"):
+        if st.session_state.energie > 20:
+            st.session_state.vriendschap += 5
+            st.session_state.energie -= 20
+            st.session_state.mood = "🤩"
+            praten("spel")
+            st.rerun()
+        else:
+            st.warning("Putsie is te moe om te spelen...")
+
+with c3:
+    if st.button("👋 Aaien"):
+        st.session_state.vriendschap += 1
+        st.session_state.mood = "🥰"
+        praten("blij")
+        st.rerun()
+
+# Automatische reset van gezichtje na actie
+if st.session_state.mood != "😊":
+    time.sleep(1) # Even wachten om zijn blije gezichtje te zien
+    st.session_state.mood = "😊"
     st.metric("Energie niveau", f"{st.session_state.pet_energy}%")
 
 # Shop Simulaie
